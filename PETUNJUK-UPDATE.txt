@@ -1,21 +1,24 @@
-SAMOEDRA MUSIC STUDIO — PWA UPDATE
+SAMOEDRA MUSIC STUDIO V21
 
-Isi ZIP ini adalah satu paket lengkap untuk menggantikan file PWA di root repository GitHub.
-
-File di dalam ZIP:
-- index.html (aplikasi lengkap, fitur aplikasi dipertahankan; hanya path manifest dan ikon disesuaikan)
+Isi paket:
+- index.html
 - manifest.webmanifest
 - sw.js
 - icon-192.png
 - icon-512.png
+- PETUNJUK-UPDATE.txt
 
-CARA UPDATE MELALUI HP:
-1. Ekstrak ZIP.
-2. Buka repository GitHub pada branch main.
-3. Upload kelima file di atas langsung ke root repository (jangan masukkan ke folder icons).
-4. Jika GitHub menanyakan penggantian file, pilih Replace/Commit changes.
-5. Tunggu Cloudflare Pages menyelesaikan deployment.
-6. Buka alamat pages.dev di Chrome, muat ulang. Bila versi lama masih muncul, hapus data situs/cache untuk alamat itu lalu buka lagi.
+CARA UPDATE CLOUDFLARE PAGES / GITHUB
+1. Ekstrak ZIP ini.
+2. Upload/ganti file di repository dengan struktur yang sama seperti paket ini.
+3. Pastikan icon-192.png dan icon-512.png berada di lokasi root sesuai daftar file.
+4. Commit perubahan di GitHub. Cloudflare Pages akan melakukan deployment otomatis jika repository sudah terhubung.
+5. Setelah deployment selesai, tutup lalu buka ulang aplikasi. Jika tampilan lama masih tersimpan, lakukan refresh dan bersihkan cache situs dari browser.
 
-CATATAN:
-Paket ini memperbaiki jalur manifest/ikon dan cache Service Worker. Chrome tidak selalu menampilkan tombol bernama persis “Install app”; pada beberapa versi/perangkat opsi dapat muncul sebagai “Install” atau “Tambahkan ke layar utama”. Yang penting setelah dipasang, buka aplikasi dan periksa apakah tampil standalone tanpa address bar. PWA tidak otomatis menghasilkan file APK yang bisa diunduh.
+PEMBARUAN V21
+- Pilihan desain Music Player: Spotify, Apple Music, Premium Glass, Neon Futuristic, Minimalis, dan Classic Dark.
+- Kontrol player memakai audio dan lagu yang sama; tersedia volume.
+- Cache service worker dinaikkan ke V21 agar file baru tidak tertahan cache V20.
+
+CATATAN
+Paket ini menggunakan file sumber PWA V20 yang tersedia di Library dan menambahkan pilihan skin pada panel Now Playing. Perbaikan engine ekspor video lanjutan belum diverifikasi pada perangkat/browser; lakukan uji ekspor sebelum dipakai untuk produksi.
