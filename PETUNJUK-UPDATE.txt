@@ -1,0 +1,21 @@
+SAMOEDRA MUSIC STUDIO — PWA UPDATE
+
+Isi ZIP ini adalah satu paket lengkap untuk menggantikan file PWA di root repository GitHub.
+
+File di dalam ZIP:
+- index.html (aplikasi lengkap, fitur aplikasi dipertahankan; hanya path manifest dan ikon disesuaikan)
+- manifest.webmanifest
+- sw.js
+- icon-192.png
+- icon-512.png
+
+CARA UPDATE MELALUI HP:
+1. Ekstrak ZIP.
+2. Buka repository GitHub pada branch main.
+3. Upload kelima file di atas langsung ke root repository (jangan masukkan ke folder icons).
+4. Jika GitHub menanyakan penggantian file, pilih Replace/Commit changes.
+5. Tunggu Cloudflare Pages menyelesaikan deployment.
+6. Buka alamat pages.dev di Chrome, muat ulang. Bila versi lama masih muncul, hapus data situs/cache untuk alamat itu lalu buka lagi.
+
+CATATAN:
+Paket ini memperbaiki jalur manifest/ikon dan cache Service Worker. Chrome tidak selalu menampilkan tombol bernama persis “Install app”; pada beberapa versi/perangkat opsi dapat muncul sebagai “Install” atau “Tambahkan ke layar utama”. Yang penting setelah dipasang, buka aplikasi dan periksa apakah tampil standalone tanpa address bar. PWA tidak otomatis menghasilkan file APK yang bisa diunduh.
