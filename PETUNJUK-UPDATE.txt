@@ -1,4 +1,4 @@
-SAMOEDRA MUSIC STUDIO V22
+SAMOEDRA MUSIC STUDIO V23
 
 ISI PAKET
 - index.html
@@ -7,18 +7,24 @@ ISI PAKET
 - icon-192.png
 - icon-512.png
 
-PEMBARUAN V22
-- Menambahkan metadata Duration ke kontainer WebM setelah proses MediaRecorder selesai.
-- Perbaikan memproses header EBML saja dan menggunakan potongan Blob, agar tidak menyalin seluruh video besar (misalnya 450 MB) ke RAM.
-- Nama file ekspor menjadi Samoedra-Music-Album-V22.
-- Cache PWA dinaikkan ke V22.
-- Fitur playlist, player, skin, visualizer, efek, dan pengaturan V21 dipertahankan.
+PEMBARUAN V23
+- Menghapus bagian/menu Now Playing yang terpisah.
+- Memindahkan Previous, Play/Pause, Next, Seek Bar, dan Volume ke panel Preview Video.
+- Saat ekspor, suara speaker HP diputus dari jalur monitor agar HP senyap.
+- Jalur audio ke MediaStreamDestination tetap aktif sehingga audio tetap direkam ke video.
+- Jalur ekspor V22 dan perbaikan metadata durasi WebM dipertahankan; tidak mengganti mesin ekspor.
+- Pengaturan tampilan judul lagu di video tetap tersedia.
+- Cache PWA dinaikkan ke V23 agar pembaruan terbaca.
+- Fitur lain, desain, playlist, visualizer, efek, dan pengaturan V22 dipertahankan.
 
-CARA UPDATE
+CARA UPDATE CLOUDFLARE PAGES / GITHUB
 1. Ekstrak ZIP.
-2. Ganti file di repository GitHub dengan file dalam ZIP, pertahankan struktur root.
-3. Commit perubahan. Cloudflare Pages akan deploy otomatis jika repository sudah terhubung.
-4. Setelah deploy, tutup aplikasi lalu buka ulang. Jika masih versi lama, refresh/bersihkan cache situs.
+2. Unggah/ganti file dalam repository GitHub dengan seluruh isi ZIP (struktur root tetap sama).
+3. Commit perubahan. Cloudflare Pages akan deploy otomatis bila sudah terhubung ke GitHub.
+4. Setelah deploy selesai, tutup aplikasi lalu buka ulang. Jika masih versi lama, refresh situs atau bersihkan cache situs.
 
-PENTING
-Perbaikan metadata ini ditujukan untuk WebM hasil MediaRecorder. Belum dapat dijamin cocok dengan semua aplikasi Galeri/YouTube sebelum diuji pada HP. Uji terlebih dahulu dengan ekspor 1-2 menit; pastikan durasi tampil di Galeri sebelum membuat album panjang. Jika browser menghasilkan MP4, jalur MP4 tidak diubah.
+CATATAN UJI
+- Coba ekspor pendek 1-2 menit terlebih dahulu.
+- Pastikan speaker HP senyap selama ekspor.
+- Setelah selesai, putar video hasil ekspor untuk memastikan audio masuk dan durasi video terbaca.
+- Audio dari HP sengaja tidak diputar saat ekspor; audio tetap dimasukkan ke file video.
