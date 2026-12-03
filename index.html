@@ -86,7 +86,7 @@ input[type=text],select,textarea,input[type=number]{background:#0a1119;border-co
 <section class="card preview section-gap" id="previewArea"><h2>Preview Video</h2><div class="stage"><canvas id="visual" width="1280" height="720"></canvas></div><p class="track-active-note" id="nowPlayingNote">NOW PLAYING · Belum ada lagu diputar</p><div class="controls"><button id="previewBtn" class="secondary">▶ Mulai Preview</button><button id="saveCoverBtn" class="secondary">⬇ Simpan Frame PNG</button></div><div id="status" class="status">Siap. Tambahkan lagu dan foto cover.</div></section>
 <section class="card section-gap" id="exportArea"><h2>Ekspor Video Album</h2><div class="controls"><button id="exportBtn" disabled>⬇ Ekspor video album</button><button id="cancelExportBtn" class="secondary" disabled>■ Batalkan ekspor</button></div><p class="muted">Format ekspor mengikuti codec yang paling efisien dan didukung browser (VP9 / MP4 H.264). Jangan tutup halaman selama ekspor berlangsung.</p><div class="row" style="margin-top:8px"><button id="downloadMeta" class="secondary">⬇ Unduh teks YouTube (TXT)</button><button id="downloadTracklist" class="secondary">⬇ Unduh daftar lagu (TXT)</button></div><div class="progressbox" aria-live="polite"><div class="progresshead"><span id="progressLabel">PROGRES EKSPOR</span><strong id="progressPercent">0%</strong></div><div class="progressrail"><div id="progressFill" class="progressfill"></div></div><div class="progressmeta"><span id="progressTrack">Belum mulai</span><span id="progressTime">00:00 / 00:00</span></div></div><p id="exportInfo" class="status">Belum ada ekspor video.</p></section>
 <section class="card yt"><h2>10. Persiapan upload YouTube</h2><p class="muted">Buat judul, deskripsi, hashtag, tag, dan timestamp berdasarkan album serta daftar lagu.</p><button id="generateMeta">✨ Buat metadata YouTube</button><div class="ytgrid" style="margin-top:10px"><div><label>Judul video</label><textarea id="ytTitle"></textarea><button class="secondary copy" data-copy="ytTitle">Salin judul</button></div><div><label>Deskripsi + timestamp</label><textarea id="ytDesc"></textarea><button class="secondary copy" data-copy="ytDesc">Salin deskripsi</button></div><div><label>Hashtag</label><textarea id="ytHash"></textarea><button class="secondary copy" data-copy="ytHash">Salin hashtag</button></div><div><label>Tag pencarian</label><textarea id="ytTags"></textarea><button class="secondary copy" data-copy="ytTags">Salin tag</button></div></div><p class="small">Metadata dibuat otomatis memakai pola dan informasi yang kamu masukkan, bukan hasil AI online. Periksa kembali sebelum upload.</p></section>
-<p class="muted" style="text-align:center;margin-top:16px">SAMOEDRA MUSIC STUDIO V21 • Selectable Music Player Styles • Local processing</p></div>
+<p class="muted" style="text-align:center;margin-top:16px">SAMOEDRA MUSIC STUDIO V22 • WebM Duration Metadata Fix • Local processing</p></div>
 <script>
 const $=id=>document.getElementById(id),audio=$('audio'),canvas=$('visual'),ctx=canvas.getContext('2d');
 let tracks=[],index=-1,cover=null,audioCtx=null,analyser=null,analyserL=null,analyserR=null,source=null,recordDest=null,raf=0,exportFrameTimer=null,exportKeepAliveTimer=null,wakeLock=null,recorder=null,chunks=[],recording=false,previewing=false,beatPulse=0,startedAt=0,exportCompleted=false,cancelExport=false,exportFailed=false,bassHistory=[],lastBeatAt=0,beatStrength=0,waveData=null,waveDataR=null,freqData=null,previousBass=0,fxParticles=[],fxSeeded=false,coverBlob=null,exportClockMs=0,lastTickNow=0;
@@ -621,6 +621,74 @@ function waitForAudioReady(el, timeoutMs=45000){
  });
 }
 
+/* V22: add a proper WebM Info/Duration element after MediaRecorder stops.
+   This edits only the small EBML header and reuses Blob slices, avoiding a full
+   450 MB ArrayBuffer copy on Android. */
+function ebmlVint(bytes, offset, isId=false){
+ const first=bytes[offset]; if(first===undefined) throw new Error('Header EBML tidak lengkap');
+ let mask=0x80,len=1; while(len<=8 && !(first&mask)){mask>>=1;len++;}
+ if(len>8) throw new Error('VINT EBML tidak valid');
+ let value=isId?first: (first & (mask-1));
+ for(let i=1;i<len;i++) value=value*256+bytes[offset+i];
+ const unknown=!isId && value===Math.pow(2,7*len)-1;
+ return {length:len,value,unknown};
+}
+function ebmlSizeBytes(value){
+ for(let len=1;len<=8;len++){
+  const max=Math.pow(2,7*len)-2;
+  if(value<=max){let n=value, out=new Uint8Array(len);for(let i=len-1;i>=0;i--){out[i]=n&255;n=Math.floor(n/256)}out[0]|=1<<(8-len);return out;}
+ }
+ throw new Error('Ukuran EBML terlalu besar');
+}
+function ebmlIdAt(bytes,offset,idBytes){
+ if(offset+idBytes.length>bytes.length)return false;
+ for(let i=0;i<idBytes.length;i++)if(bytes[offset+i]!==idBytes[i])return false;
+ return true;
+}
+async function addWebMDurationMetadata(blob,durationMs){
+ if(!blob || !blob.type.includes('webm')) return {blob,changed:false,reason:'Bukan WebM'};
+ const header= new Uint8Array(await blob.slice(0,Math.min(blob.size,4*1024*1024)).arrayBuffer());
+ const SEG=[0x18,0x53,0x80,0x67], INFO=[0x15,0x49,0xa9,0x66], SCALE=[0x2a,0xd7,0xb1], DURATION=[0x44,0x89];
+ let seg=-1;for(let i=0;i<header.length-4;i++){if(ebmlIdAt(header,i,SEG)){seg=i;break;}}
+ if(seg<0)throw new Error('Elemen Segment WebM tidak ditemukan pada header');
+ const segIdLen=4, segSize=ebmlVint(header,seg+segIdLen,false), segData=seg+segIdLen+segSize.length;
+ let info=-1, infoEnd=-1, infoSizeLen=0, infoData=-1, infoPayloadEnd=-1;
+ for(let pos=segData;pos<header.length;){
+  if(ebmlIdAt(header,pos,INFO)){info=pos;const z=ebmlVint(header,pos+4,false);infoSizeLen=z.length;infoData=pos+4+z.length;infoPayloadEnd=infoData+z.value;infoEnd=infoPayloadEnd;break;}
+  const id=ebmlVint(header,pos,true), z=ebmlVint(header,pos+id.length,false);
+  if(z.unknown)break;const end=pos+id.length+z.length+z.value;if(end<=pos||end>header.length)break;pos=end;
+ }
+ if(info<0 || infoEnd>header.length)throw new Error('Info WebM tidak ditemukan di header awal');
+ let scale=1000000, children=[], hasDuration=false;
+ for(let pos=infoData;pos<infoPayloadEnd;){
+  const id=ebmlVint(header,pos,true), z=ebmlVint(header,pos+id.length,false), data=pos+id.length+z.length, end=data+z.value;
+  if(z.unknown||end>infoPayloadEnd||end<=pos)throw new Error('Struktur Info WebM tidak valid');
+  const idBytes=Array.from(header.slice(pos,pos+id.length));
+  if(idBytes.length===3&&idBytes[0]===0x2a&&idBytes[1]===0xd7&&idBytes[2]===0xb1){let n=0;for(let j=data;j<end;j++)n=n*256+header[j];if(n>0)scale=n;}
+  if(!(idBytes.length===2&&idBytes[0]===0x44&&idBytes[1]===0x89))children.push(blob.slice(pos,end));
+  else hasDuration=true;
+  pos=end;
+ }
+ const dur=new Uint8Array(11);dur.set(DURATION,0);dur[2]=0x88; // 8-byte float payload
+ const dv=new DataView(dur.buffer);dv.setFloat64(3,Math.max(0,durationMs)*1000000/scale,false);
+ const oldPayload=blob.slice(infoData,infoPayloadEnd);
+ const kept=[]; // Build new Info payload without an old Duration element.
+ let payloadParts=[];
+ for(let pos=infoData;pos<infoPayloadEnd;){
+  const id=ebmlVint(header,pos,true), z=ebmlVint(header,pos+id.length,false), data=pos+id.length+z.length, end=data+z.value;
+  const isDur=id.length===2&&header[pos]===0x44&&header[pos+1]===0x89;
+  if(!isDur)payloadParts.push(blob.slice(pos,end));pos=end;
+ }
+ const payloadSize=(infoPayloadEnd-infoData)-(hasDuration?11:0)+dur.length;
+ const infoHeader=new Uint8Array(4+ebmlSizeBytes(payloadSize).length);infoHeader.set(INFO,0);infoHeader.set(ebmlSizeBytes(payloadSize),4);
+ const newInfo=new Blob([infoHeader,...payloadParts,dur]);
+ const delta=newInfo.size-(infoEnd-info);
+ // Segment size is normally unknown for MediaRecorder WebM. Preserve it as-is.
+ if(!segSize.unknown) throw new Error('Segment WebM memakai ukuran tetap; pembaruan aman otomatis tidak tersedia');
+ const fixed=new Blob([blob.slice(0,info),newInfo,blob.slice(infoEnd)],{type:blob.type});
+ return {blob:fixed,changed:true,reason:'Metadata Duration ditambahkan'};
+}
+
 async function startExportTrack(i){
  if(i>=tracks.length)throw new Error('Daftar lagu selesai secara tidak terduga.');
  index=i;audio.pause();audio.src=tracks[i].url;audio.preload='auto';audio.load();
@@ -694,11 +762,16 @@ $('exportBtn').onclick=async()=>{
   $('exportInfo').textContent='Ekspor gagal. Tidak ada file yang dijamin tersimpan.';
   $('progressLabel').textContent='EKSPOR GAGAL';
  };
- recorder.onstop=()=>{
+ recorder.onstop=async()=>{
   cancelAnimationFrame(raf);
   stopExportFrames();
-  const type=mime.split(';')[0],blob=new Blob(chunks,{type});
+  const type=mime.split(';')[0];let blob=new Blob(chunks,{type});
   chunks=[];
+  let durationFix='';
+  if(type==='video/webm' && exportCompleted){
+   try{const expectedMs=tracks.reduce((sum,t)=>sum+(Number(t.duration)||0),0)*1000;const elapsedMs=exportStartedAt?performance.now()-exportStartedAt:expectedMs;const fixed=await addWebMDurationMetadata(blob,Math.max(expectedMs,elapsedMs));blob=fixed.blob;durationFix=' • metadata durasi diperbaiki';}
+   catch(err){durationFix=' • PERINGATAN: metadata durasi belum berhasil diperbaiki ('+(err?.message||err)+')';}
+  }
   recording=false;recorder=null;
   stream.getTracks().forEach(t=>t.stop());
   $('exportBtn').disabled=!tracks.length;$('playBtn').disabled=!tracks.length;$('cancelExportBtn').disabled=true;$('stopBtn').disabled=true;
@@ -706,19 +779,20 @@ $('exportBtn').onclick=async()=>{
   if(cancelExport){cancelExport=false;$('progressLabel').textContent='EKSPOR DIBATALKAN';$('progressTrack').textContent='Tidak ada file yang disimpan';$('exportInfo').textContent='Ekspor dibatalkan. Tidak ada video parsial yang diunduh.';say('Ekspor dibatalkan.');return}
   if(exportFailed){$('progressLabel').textContent='EKSPOR GAGAL';$('exportInfo').textContent='Ekspor gagal. Periksa pesan kesalahan di atas, lalu coba lagi.';return}
   if(!blob.size){say('File video kosong. Coba lagi dengan resolusi 720p.');$('exportInfo').textContent='Ekspor gagal — file kosong.';$('progressLabel').textContent='EKSPOR GAGAL';return}
-  const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='Samoedra-Music-Album-V21.'+ext;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),120000);
+  const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='Samoedra-Music-Album-V22.'+ext;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),120000);
   const mb=(blob.size/1048576).toFixed(1);
-  if(exportCompleted){$('progressFill').style.width='100%';$('progressPercent').textContent='100%';$('progressLabel').textContent='EKSPOR BERHASIL';$('progressTrack').textContent='Selesai · '+tracks.length+' lagu';say('Ekspor selesai. File '+ext.toUpperCase()+' ('+mb+' MB) siap diunduh.');$('exportInfo').textContent='Selesai: '+ext.toUpperCase()+' • '+mb+' MB • '+canvas.width+'×'+canvas.height+'. Periksa folder Download di HP.'}
+  if(exportCompleted){$('progressFill').style.width='100%';$('progressPercent').textContent='100%';$('progressLabel').textContent='EKSPOR BERHASIL';$('progressTrack').textContent='Selesai · '+tracks.length+' lagu';say('Ekspor selesai. File '+ext.toUpperCase()+' ('+mb+' MB) siap diunduh.'+durationFix);$('exportInfo').textContent='Selesai: '+ext.toUpperCase()+' • '+mb+' MB • '+canvas.width+'×'+canvas.height+durationFix+'. Periksa folder Download di HP.'}
   else{$('progressLabel').textContent='EKSPOR DIHENTIKAN';$('progressTrack').textContent='Ekspor dihentikan sebelum semua lagu selesai';say('Ekspor dihentikan sebelum selesai.');$('exportInfo').textContent='Ekspor dihentikan sebelum 100%.'}
   exportFailed=false;
  };
 
- exportCompleted=false;cancelExport=false;exportFailed=false;resetExportProgress('MENYIAPKAN EKSPOR');
+ exportCompleted=false;cancelExport=false;exportFailed=false;window.exportStartedAt=0;resetExportProgress('MENYIAPKAN EKSPOR');
  try{
   index=0;audio.pause();audio.src=tracks[0].url;audio.preload='auto';audio.load();updatePlaylist();draw();syncNowPlaying();
   await waitForAudioReady(audio);
   recording=true;previewing=false;$('previewBtn').textContent='▶ Mulai Preview';$('quickPreviewBtn').textContent='▶ Preview';
   recorder.start(1000);
+  exportStartedAt=performance.now();
   startExportFrames(videoTrack,profile.fps);
   await audio.play();
   resetExportProgress('EKSPOR SEDANG BERJALAN');
@@ -745,7 +819,7 @@ function makeMetadata(){let title=$('albumTitle').value.trim()||'Album Musik',ar
 $('generateMeta').onclick=makeMetadata;
 $('resolution').onchange=()=>{let w=+$('resolution').value;canvas.width=w;canvas.height=w*9/16;updateBitrateHint();draw()};
 $('quality').onchange=updateBitrateHint;
-$('saveCoverBtn').onclick=()=>{draw();canvas.toBlob(blob=>{if(!blob){say('Tidak bisa menyimpan cover.');return}let u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download='Samoedra-Cover-V21.png';a.click();setTimeout(()=>URL.revokeObjectURL(u),30000);say('Cover PNG berhasil disimpan.')},'image/png')};document.querySelectorAll('[data-copy]').forEach(b=>b.onclick=async()=>{let el=$(b.dataset.copy);try{await navigator.clipboard.writeText(el.value);say('Berhasil disalin: '+b.textContent.replace('Salin ',''))}catch(e){el.select();document.execCommand('copy');say('Teks dipilih/disalin.')}});
+$('saveCoverBtn').onclick=()=>{draw();canvas.toBlob(blob=>{if(!blob){say('Tidak bisa menyimpan cover.');return}let u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download='Samoedra-Cover-V22.png';a.click();setTimeout(()=>URL.revokeObjectURL(u),30000);say('Cover PNG berhasil disimpan.')},'image/png')};document.querySelectorAll('[data-copy]').forEach(b=>b.onclick=async()=>{let el=$(b.dataset.copy);try{await navigator.clipboard.writeText(el.value);say('Berhasil disalin: '+b.textContent.replace('Salin ',''))}catch(e){el.select();document.execCommand('copy');say('Teks dipilih/disalin.')}});
 
 function refreshVizButtons(){let on=$('vizEnabled').value==='on';$('vizOn').classList.toggle('active',on);$('vizOff').classList.toggle('active',!on);$('vizSettings').style.opacity=on?'1':'.45';$('vizSettings').style.pointerEvents=on?'auto':'none';document.querySelectorAll('.model-chip').forEach(b=>b.classList.toggle('selected',b.dataset.model===$('visualMode').value))}
 $('vizEnabled').value='on';$('vizOn').onclick=()=>{$('vizEnabled').value='on';refreshVizButtons();draw()};$('vizOff').onclick=()=>{$('vizEnabled').value='off';refreshVizButtons();draw()};

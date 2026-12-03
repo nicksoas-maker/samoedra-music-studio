@@ -1,24 +1,24 @@
-SAMOEDRA MUSIC STUDIO V21
+SAMOEDRA MUSIC STUDIO V22
 
-Isi paket:
+ISI PAKET
 - index.html
 - manifest.webmanifest
 - sw.js
 - icon-192.png
 - icon-512.png
-- PETUNJUK-UPDATE.txt
 
-CARA UPDATE CLOUDFLARE PAGES / GITHUB
-1. Ekstrak ZIP ini.
-2. Upload/ganti file di repository dengan struktur yang sama seperti paket ini.
-3. Pastikan icon-192.png dan icon-512.png berada di lokasi root sesuai daftar file.
-4. Commit perubahan di GitHub. Cloudflare Pages akan melakukan deployment otomatis jika repository sudah terhubung.
-5. Setelah deployment selesai, tutup lalu buka ulang aplikasi. Jika tampilan lama masih tersimpan, lakukan refresh dan bersihkan cache situs dari browser.
+PEMBARUAN V22
+- Menambahkan metadata Duration ke kontainer WebM setelah proses MediaRecorder selesai.
+- Perbaikan memproses header EBML saja dan menggunakan potongan Blob, agar tidak menyalin seluruh video besar (misalnya 450 MB) ke RAM.
+- Nama file ekspor menjadi Samoedra-Music-Album-V22.
+- Cache PWA dinaikkan ke V22.
+- Fitur playlist, player, skin, visualizer, efek, dan pengaturan V21 dipertahankan.
 
-PEMBARUAN V21
-- Pilihan desain Music Player: Spotify, Apple Music, Premium Glass, Neon Futuristic, Minimalis, dan Classic Dark.
-- Kontrol player memakai audio dan lagu yang sama; tersedia volume.
-- Cache service worker dinaikkan ke V21 agar file baru tidak tertahan cache V20.
+CARA UPDATE
+1. Ekstrak ZIP.
+2. Ganti file di repository GitHub dengan file dalam ZIP, pertahankan struktur root.
+3. Commit perubahan. Cloudflare Pages akan deploy otomatis jika repository sudah terhubung.
+4. Setelah deploy, tutup aplikasi lalu buka ulang. Jika masih versi lama, refresh/bersihkan cache situs.
 
-CATATAN
-Paket ini menggunakan file sumber PWA V20 yang tersedia di Library dan menambahkan pilihan skin pada panel Now Playing. Perbaikan engine ekspor video lanjutan belum diverifikasi pada perangkat/browser; lakukan uji ekspor sebelum dipakai untuk produksi.
+PENTING
+Perbaikan metadata ini ditujukan untuk WebM hasil MediaRecorder. Belum dapat dijamin cocok dengan semua aplikasi Galeri/YouTube sebelum diuji pada HP. Uji terlebih dahulu dengan ekspor 1-2 menit; pastikan durasi tampil di Galeri sebelum membuat album panjang. Jika browser menghasilkan MP4, jalur MP4 tidak diubah.
