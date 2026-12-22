@@ -65,25 +65,51 @@ input[type=text],select,textarea,input[type=number]{background:#0a1119;border-co
 .tab-nav button.tab-active{background:linear-gradient(120deg,#dcecf5,#459cc5);color:#07111a;border-color:#83d5f5}
 .card[hidden],section[hidden],div[hidden]{display:none!important}
 @media(max-width:420px){.tab-nav{grid-template-columns:repeat(6,minmax(58px,1fr));overflow-x:auto}.tab-nav button{font-size:10px}}
+
+/* V30 professional mobile studio dashboard */
+body{padding-bottom:86px}
+.dashboard-home{display:flex;flex-direction:column;gap:16px;margin:8px 0 20px}
+.dash-welcome{padding:18px 4px 8px}
+.dash-eyebrow{font-size:10px;letter-spacing:2.2px;font-weight:900;color:#76d5ff}
+.dash-welcome h2{font-size:25px;line-height:1.2;margin:8px 0;color:#f1f7fc}
+.dash-welcome p,.dash-section-head p{color:#9aabba;font-size:13px;margin:0}
+.dash-create{width:100%;display:flex;align-items:center;gap:13px;text-align:left;padding:17px;border:1px solid #4385a7;background:linear-gradient(120deg,#174a64,#18334b 70%,#202e47);border-radius:17px;color:#f4fbff}
+.dash-create-icon{display:grid;place-items:center;width:43px;height:43px;border-radius:13px;background:#8bdcff;color:#092032;font-size:28px;font-weight:400}
+.dash-create strong,.dash-preview strong{display:block;font-size:15px}
+.dash-create small,.dash-preview small{display:block;margin-top:4px;color:#b4c9d8;font-size:11px}
+.dash-arrow{margin-left:auto;font-size:25px;color:#8ddcff}
+.dash-section-head{display:flex;justify-content:space-between;align-items:center;margin:6px 2px 0}
+.dash-section-head h3{margin:0 0 4px;font-size:17px}
+.dash-live{font-size:9px;letter-spacing:1px;color:#8ce4c1;background:#17382f;padding:6px 9px;border-radius:20px}
+.dash-tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.dash-tool{min-width:0;text-align:left;padding:14px 12px;border:1px solid #2b4052;border-radius:15px;background:linear-gradient(145deg,#14212d,#0c151e);color:#edf6fc;display:flex;flex-direction:column;align-items:flex-start;gap:7px}
+.dash-icon{display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:#193c51;color:#8bdcff;font-size:20px}
+.dash-tool strong{font-size:13px}.dash-tool small{font-size:10px;color:#9aabba}
+.dash-preview{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:14px;border:1px solid #34485a;border-radius:15px;background:#111d28;color:#f1f7fc}
+.dash-preview-play{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:#8bdcff;color:#092032}
+.dash-flow{display:flex;align-items:center;justify-content:space-between;gap:5px;flex-wrap:wrap;padding:13px;border:1px solid #273a4a;border-radius:13px;background:#0d1720;color:#9eafbd;font-size:10px}
+.dash-flow strong{width:100%;font-size:12px;color:#e7f1f8;margin-bottom:4px}
+.dash-flow span{white-space:nowrap}.dash-flow i{font-style:normal;color:#5f8ca6}
+.tab-nav{position:fixed!important;top:auto!important;bottom:0;left:0;right:0;z-index:9999;display:grid!important;grid-template-columns:repeat(7,minmax(0,1fr))!important;gap:2px!important;margin:0!important;padding:8px 5px calc(8px + env(safe-area-inset-bottom))!important;border-top:1px solid #263b4d;background:rgba(7,13,20,.97)!important;backdrop-filter:blur(16px)}
+.tab-nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:0!important;padding:7px 2px!important;border:0!important;border-radius:10px!important;background:transparent!important;color:#9aabba!important;font-size:9px!important;box-shadow:none!important}
+.tab-nav button.tab-active{background:#17374b!important;color:#91ddff!important}
+@media(min-width:760px){.dashboard-home{max-width:900px;margin:24px auto}.dash-tools{grid-template-columns:repeat(4,minmax(0,1fr))}.tab-nav{left:50%;right:auto;transform:translateX(-50%);width:min(760px,100%);border:1px solid #263b4d;border-bottom:0;border-radius:16px 16px 0 0}}
 </style></head>
 <body><div class="wrap">
 <header class="brand"><div class="logo">♫</div><div><h1>SAMOEDRA MUSIC STUDIO</h1><p>MUSIC VIDEO STUDIO • Compact controls</p></div></header>
 <nav class="quick-nav tab-nav" aria-label="Menu utama"><button type="button" data-tab="dashboard" class="tab-active">⌂ Dashboard</button><button type="button" data-tab="project" >♫ Proyek</button><button type="button" data-tab="visual">Visual</button><button type="button" data-tab="effects">Efek</button><button type="button" data-tab="video">Video</button><button type="button" data-tab="preview" id="quickPreviewBtn">▶ Preview</button><button type="button" data-tab="export">Export</button></nav>
-<section class="card section-gap" id="dashboardArea">
-  <div style="padding:8px 2px 12px">
-    <div class="small" style="letter-spacing:2px;color:#7dd5fa;font-weight:800">STUDIO CONTROL CENTER</div>
-    <h2 style="font-size:24px;margin:7px 0">Selamat datang di Samoedra</h2>
-    <p class="muted">Atur lagu, visual, efek, dan hasil video dari satu tempat.</p>
+<section class="dashboard-home" id="dashboardArea">
+  <div class="dash-welcome"><div class="dash-eyebrow">CREATIVE MUSIC STUDIO</div><h2>Selamat datang di Samoedra</h2><p>Satu tempat untuk membuat video musik dan shalawat.</p></div>
+  <button type="button" class="dash-create" data-tab="project"><span class="dash-create-icon">＋</span><span><strong>Buat Proyek Baru</strong><small>Mulai dari lagu dan foto cover</small></span><span class="dash-arrow">›</span></button>
+  <div class="dash-section-head"><div><h3>Studio kamu</h3><p>Pilih ruang kerja untuk melanjutkan</p></div><span class="dash-live">● SIAP</span></div>
+  <div class="dash-tools">
+    <button type="button" class="dash-tool" data-tab="project"><span class="dash-icon">♫</span><strong>Audio Studio</strong><small>Tambah & susun lagu</small></button>
+    <button type="button" class="dash-tool" data-tab="visual"><span class="dash-icon">◈</span><strong>Visual Studio</strong><small>Visualizer & judul</small></button>
+    <button type="button" class="dash-tool" data-tab="effects"><span class="dash-icon">✧</span><strong>Effects Studio</strong><small>Gerakan & suasana</small></button>
+    <button type="button" class="dash-tool" data-tab="video"><span class="dash-icon">▣</span><strong>Video Settings</strong><small>Rasio & kualitas</small></button>
   </div>
-  <div class="grid">
-    <button type="button" data-tab="project" class="secondary" style="min-height:76px;text-align:left">♫ <strong>Proyek</strong><br><span class="small">Masukkan lagu & foto cover</span></button>
-    <button type="button" data-tab="visual" class="secondary" style="min-height:76px;text-align:left">▤ <strong>Visual</strong><br><span class="small">Atur visualizer</span></button>
-    <button type="button" data-tab="effects" class="secondary" style="min-height:76px;text-align:left">✧ <strong>Efek</strong><br><span class="small">Gerakan foto & suasana</span></button>
-    <button type="button" data-tab="video" class="secondary" style="min-height:76px;text-align:left">▣ <strong>Video</strong><br><span class="small">Rasio, resolusi & kualitas</span></button>
-    <button type="button" data-tab="preview" class="secondary" style="min-height:76px;text-align:left">▶ <strong>Preview</strong><br><span class="small">Lihat hasil video</span></button>
-    <button type="button" data-tab="export" class="secondary" style="min-height:76px;text-align:left">⇩ <strong>Export</strong><br><span class="small">Simpan hasil video</span></button>
-  </div>
-  <div class="note">Alur cepat: masukkan lagu → pilih cover → atur visual dan efek → preview → export.</div>
+  <button type="button" class="dash-preview" data-tab="preview"><span class="dash-preview-play">▶</span><span><strong>Preview Video</strong><small>Lihat hasil sementara sebelum ekspor</small></span><span class="dash-arrow">›</span></button>
+  <div class="dash-flow"><strong>Alur pembuatan</strong><span>01 Lagu</span><i>›</i><span>02 Visual</span><i>›</i><span>03 Efek</span><i>›</i><span>04 Export</span></div>
 </section>
 <section class="card project-tools" id="projectArea"><div class="project-head"><div><h2>Proyek Album</h2><p class="muted">Simpan lagu, foto cover, dan pengaturan di perangkat ini.</p></div><div class="row project-buttons"><button id="saveProject" class="secondary">▣ Simpan Proyek</button><button id="loadProject" class="secondary">↻ Buka Proyek</button></div></div><p id="projectStatus" class="small" aria-live="polite">Proyek tersimpan secara lokal di browser ini.</p></section>
 <div class="grid" id="projectInputArea">
@@ -912,7 +938,7 @@ document.querySelectorAll('.model-chip').forEach(b=>b.onclick=()=>{$('visualMode
  };
  function showTab(name){
   Object.entries(tabs).forEach(([key,ids])=>ids.forEach(id=>{const el=$(id);if(el)el.classList.toggle('tab-hidden',key!==name)}));
-  document.querySelectorAll('.tab-nav [data-tab]').forEach(b=>b.classList.toggle('tab-active',b.dataset.tab===name));
+  document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('tab-active',b.dataset.tab===name));
   window.scrollTo({top:0,behavior:'smooth'});
  }
  document.querySelectorAll('.tab-nav [data-tab]').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));
