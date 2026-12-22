@@ -1,4 +1,4 @@
-const CACHE_NAME = 'samoedra-music-studio-v31-pwa-1';
+const CACHE_NAME = 'samoedra-music-studio-v32-pwa-1';
 const APP_SHELL = [
   '/',
   '/index.html',
