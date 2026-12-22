@@ -43,7 +43,7 @@ input[type=text],select,textarea,input[type=number]{background:#0a1119;border-co
 .panel-toggle{float:right;margin:-4px 0 0 8px;padding:6px 10px;font-size:11px;background:#243653;border:1px solid #405173;color:#dceeff}
 .panel-body{margin-top:10px}.panel-collapsed .panel-body{display:none}.panel-collapsed{padding-bottom:10px}
 @media(max-width:600px){.project-head{align-items:flex-start;flex-direction:column}.project-buttons{width:100%}.project-buttons button{font-size:11px;padding:9px 7px}}
-\n/* V26 compact mobile-first tab navigation */\n.tab-nav{position:sticky;top:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;padding:8px 0;margin-bottom:10px;overflow-x:auto;background:rgba(7,11,17,.97);backdrop-filter:blur(12px)}\n.tab-nav button{min-width:0;padding:9px 5px;font-size:11px;white-space:nowrap;background:#172432;border:1px solid #34495c;box-shadow:none}\n.tab-nav button.tab-active{background:linear-gradient(120deg,#dcecf5,#459cc5);color:#07111a;border-color:#83d5f5}\n.tab-hidden{display:none!important}\n@media(max-width:420px){.tab-nav{grid-template-columns:repeat(6,minmax(62px,1fr))}.tab-nav button{font-size:10px;padding:9px 3px}}\n
+\n/* V26 compact mobile-first tab navigation */\n.tab-nav{position:sticky;top:0;display:grid;grid-template-columns:repeat(7,minmax(62px,1fr));gap:5px;padding:8px 0;margin-bottom:10px;overflow-x:auto;background:rgba(7,11,17,.97);backdrop-filter:blur(12px)}\n.tab-nav button{min-width:0;padding:9px 5px;font-size:11px;white-space:nowrap;background:#172432;border:1px solid #34495c;box-shadow:none}\n.tab-nav button.tab-active{background:linear-gradient(120deg,#dcecf5,#459cc5);color:#07111a;border-color:#83d5f5}\n.tab-hidden{display:none!important}\n@media(max-width:420px){.tab-nav{grid-template-columns:repeat(6,minmax(62px,1fr))}.tab-nav button{font-size:10px;padding:9px 3px}}\n
 /* V27 mobile tidy layout: short sections, clear accordion groups */
 .compact-group{margin:10px 0;border:1px solid #344657;border-radius:12px;background:#0b121a;overflow:hidden}
 .compact-group>summary{list-style:none;cursor:pointer;padding:12px 13px;font-size:13px;font-weight:800;color:#e8f5fc;display:flex;align-items:center;justify-content:space-between;gap:10px}
@@ -68,7 +68,23 @@ input[type=text],select,textarea,input[type=number]{background:#0a1119;border-co
 </style></head>
 <body><div class="wrap">
 <header class="brand"><div class="logo">♫</div><div><h1>SAMOEDRA MUSIC STUDIO</h1><p>MUSIC VIDEO STUDIO • Compact controls</p></div></header>
-<nav class="quick-nav tab-nav" aria-label="Menu utama"><button type="button" data-tab="project" class="tab-active">♫ Proyek</button><button type="button" data-tab="visual">Visual</button><button type="button" data-tab="effects">Efek</button><button type="button" data-tab="video">Video</button><button type="button" data-tab="preview" id="quickPreviewBtn">▶ Preview</button><button type="button" data-tab="export">Export</button></nav>
+<nav class="quick-nav tab-nav" aria-label="Menu utama"><button type="button" data-tab="dashboard" class="tab-active">⌂ Dashboard</button><button type="button" data-tab="project" >♫ Proyek</button><button type="button" data-tab="visual">Visual</button><button type="button" data-tab="effects">Efek</button><button type="button" data-tab="video">Video</button><button type="button" data-tab="preview" id="quickPreviewBtn">▶ Preview</button><button type="button" data-tab="export">Export</button></nav>
+<section class="card section-gap" id="dashboardArea">
+  <div style="padding:8px 2px 12px">
+    <div class="small" style="letter-spacing:2px;color:#7dd5fa;font-weight:800">STUDIO CONTROL CENTER</div>
+    <h2 style="font-size:24px;margin:7px 0">Selamat datang di Samoedra</h2>
+    <p class="muted">Atur lagu, visual, efek, dan hasil video dari satu tempat.</p>
+  </div>
+  <div class="grid">
+    <button type="button" data-tab="project" class="secondary" style="min-height:76px;text-align:left">♫ <strong>Proyek</strong><br><span class="small">Masukkan lagu & foto cover</span></button>
+    <button type="button" data-tab="visual" class="secondary" style="min-height:76px;text-align:left">▤ <strong>Visual</strong><br><span class="small">Atur visualizer</span></button>
+    <button type="button" data-tab="effects" class="secondary" style="min-height:76px;text-align:left">✧ <strong>Efek</strong><br><span class="small">Gerakan foto & suasana</span></button>
+    <button type="button" data-tab="video" class="secondary" style="min-height:76px;text-align:left">▣ <strong>Video</strong><br><span class="small">Rasio, resolusi & kualitas</span></button>
+    <button type="button" data-tab="preview" class="secondary" style="min-height:76px;text-align:left">▶ <strong>Preview</strong><br><span class="small">Lihat hasil video</span></button>
+    <button type="button" data-tab="export" class="secondary" style="min-height:76px;text-align:left">⇩ <strong>Export</strong><br><span class="small">Simpan hasil video</span></button>
+  </div>
+  <div class="note">Alur cepat: masukkan lagu → pilih cover → atur visual dan efek → preview → export.</div>
+</section>
 <section class="card project-tools" id="projectArea"><div class="project-head"><div><h2>Proyek Album</h2><p class="muted">Simpan lagu, foto cover, dan pengaturan di perangkat ini.</p></div><div class="row project-buttons"><button id="saveProject" class="secondary">▣ Simpan Proyek</button><button id="loadProject" class="secondary">↻ Buka Proyek</button></div></div><p id="projectStatus" class="small" aria-live="polite">Proyek tersimpan secara lokal di browser ini.</p></section>
 <div class="grid" id="projectInputArea">
 <section class="card"><h2>1. Masukkan lagu</h2><label>Pilih beberapa file audio</label><input id="audioFiles" type="file" accept="audio/*" multiple><div id="playlist"><p class="muted">Belum ada lagu.</p></div><div class="row" style="margin-top:11px"><button id="playBtn" disabled>▶ Putar album</button><button id="stopBtn" class="secondary" disabled>■ Berhenti putar</button></div><p class="muted">Urutkan lagu dengan ↑ ↓. Lagu aktif akan diberi tanda menyala pada cover video.</p><audio id="audio"></audio></section>
@@ -886,6 +902,7 @@ document.querySelectorAll('.model-chip').forEach(b=>b.onclick=()=>{$('visualMode
 
 (function setupCompactPanels(){
  const tabs={
+  dashboard:['dashboardArea'],
   project:['projectArea','projectInputArea'],
   visual:['visualArea'],
   effects:['designArea'],
