@@ -157,7 +157,7 @@ body{padding-bottom:86px}
 </section>
 
 <section class="card preview section-gap" id="previewArea"><h2>Preview Video</h2><div class="stage"><canvas id="visual" width="1280" height="720"></canvas></div><div class="preview-player"><div class="preview-track" id="previewTrackLabel">Belum ada lagu diputar</div><div class="np-controls"><button id="prevTrack" class="secondary" aria-label="Lagu sebelumnya">◀◀</button><button id="npPlay" aria-label="Putar atau jeda">▶</button><button id="nextTrack" class="secondary" aria-label="Lagu berikutnya">▶▶</button></div><div class="np-time"><span id="npCurrent">0:00</span><span id="npDuration">0:00</span></div><input id="seekBar" type="range" min="0" max="1000" value="0" aria-label="Posisi lagu"><div class="player-volume"><span>🔈</span><input id="playerVolume" type="range" min="0" max="100" value="100" aria-label="Volume"><span>🔊</span></div></div><span id="npTitle" hidden></span><div class="controls"><button id="previewBtn" class="secondary">▶ Mulai Preview</button><button id="saveCoverBtn" class="secondary">⬇ Simpan Frame PNG</button></div><div id="status" class="status">Siap. Tambahkan lagu dan foto cover.</div></section>
-<section class="card section-gap" id="exportArea"><h2>Ekspor Video</h2><label for="productionMode">Mode produksi</label><select id="productionMode"><option value="combined">Gabungkan semua lagu menjadi satu video panjang</option><option value="separate">Buat video terpisah untuk setiap lagu</option></select><p id="productionModeHint" class="muted">Mode gabungan: seluruh lagu direkam berurutan menjadi satu video.</p><div class="controls"><button id="exportBtn" disabled>⬇ Ekspor video album</button><button id="cancelExportBtn" class="secondary" disabled>■ Batalkan ekspor</button></div><p class="muted">Format mengikuti codec yang didukung browser. Untuk mode video terpisah, gunakan tombol ekspor pada masing-masing lagu di daftar Audio Studio. Jangan tutup halaman selama ekspor berlangsung.</p><div class="row" style="margin-top:8px"><button id="downloadMeta" class="secondary">⬇ Unduh teks YouTube (TXT)</button><button id="downloadTracklist" class="secondary">⬇ Unduh daftar lagu (TXT)</button></div><div class="progressbox" aria-live="polite"><div class="progresshead"><span id="progressLabel">PROGRES EKSPOR</span><strong id="progressPercent">0%</strong></div><div class="progressrail"><div id="progressFill" class="progressfill"></div></div><div class="progressmeta"><span id="progressTrack">Belum mulai</span><span id="progressTime">00:00 / 00:00</span></div></div><p id="exportInfo" class="status">Belum ada ekspor video.</p></section>
+<section class="card section-gap" id="exportArea"><h2>Ekspor Video</h2><label for="productionMode">Mode produksi</label><select id="productionMode"><option value="combined">Gabungkan semua lagu menjadi satu video panjang</option><option value="separate">Buat video terpisah untuk setiap lagu</option></select><p id="productionModeHint" class="muted">Mode gabungan: seluruh lagu direkam berurutan menjadi satu video.</p><div class="controls"><button id="exportBtn" disabled>⬇ Ekspor video album</button><button id="cancelExportBtn" class="secondary" disabled>■ Batalkan ekspor</button></div><p class="muted">Format mengikuti codec yang didukung browser. Mode video terpisah membuat satu file untuk setiap lagu secara berurutan. Jangan tutup halaman selama ekspor berlangsung.</p><div class="row" style="margin-top:8px"><button id="downloadMeta" class="secondary">⬇ Unduh teks YouTube (TXT)</button><button id="downloadTracklist" class="secondary">⬇ Unduh daftar lagu (TXT)</button></div><div class="progressbox" aria-live="polite"><div class="progresshead"><span id="progressLabel">PROGRES EKSPOR</span><strong id="progressPercent">0%</strong></div><div class="progressrail"><div id="progressFill" class="progressfill"></div></div><div class="progressmeta"><span id="progressTrack">Belum mulai</span><span id="progressTime">00:00 / 00:00</span></div></div><p id="exportInfo" class="status">Belum ada ekspor video.</p></section>
 <section class="card yt" id="ytArea"><h2>10. Persiapan upload YouTube</h2><p class="muted">Buat judul, deskripsi, hashtag, tag, dan timestamp berdasarkan album serta daftar lagu.</p><button id="generateMeta">✨ Buat metadata YouTube</button><div class="ytgrid" style="margin-top:10px"><div><label>Judul video</label><textarea id="ytTitle"></textarea><button class="secondary copy" data-copy="ytTitle">Salin judul</button></div><div><label>Deskripsi + timestamp</label><textarea id="ytDesc"></textarea><button class="secondary copy" data-copy="ytDesc">Salin deskripsi</button></div><div><label>Hashtag</label><textarea id="ytHash"></textarea><button class="secondary copy" data-copy="ytHash">Salin hashtag</button></div><div><label>Tag pencarian</label><textarea id="ytTags"></textarea><button class="secondary copy" data-copy="ytTags">Salin tag</button></div></div><p class="small">Metadata dibuat otomatis memakai pola dan informasi yang kamu masukkan, bukan hasil AI online. Periksa kembali sebelum upload.</p></section>
 <p class="muted" style="text-align:center;margin-top:16px">SAMOEDRA MUSIC STUDIO • Multi Photo Workflow</p></div>
 <script>
@@ -304,16 +304,21 @@ function updatePlaylist(){
 }
 
 function btn(txt,fn){let b=document.createElement('button');b.className='secondary';b.textContent=txt;b.onclick=fn;return b}
+function startSeparateBatch(items){
+ if(recording){say('Tunggu ekspor yang sedang berjalan sampai selesai.');return}
+ if(window.__samoedraOriginalTracks){say('Batch ekspor sebelumnya belum selesai.');return}
+ if(!items||!items.length)return;
+ window.__samoedraOriginalTracks=tracks;
+ window.__samoedraSeparateQueue=items.slice();
+ const first=window.__samoedraSeparateQueue.shift();
+ tracks=[first];index=-1;updatePlaylist();
+ say('Menyiapkan video terpisah (1 dari '+items.length+'): '+first.name);
+ $('exportBtn').click();
+}
 function exportSingleTrack(i){
  if(recording){say('Tunggu ekspor selesai sebelum memilih lagu lain.');return;}
  const chosen=tracks[i];if(!chosen)return;
- if(window.__samoedraOriginalTracks){say('Ekspor video sebelumnya belum selesai.');return;}
- // Simpan playlist asli. Pemulihan dilakukan oleh recorder.onstop setelah
- // ekspor benar-benar selesai, bukan memakai timer yang bisa memotong lagu.
- window.__samoedraOriginalTracks=tracks;
- tracks=[chosen];index=-1;updatePlaylist();
- say('Menyiapkan video terpisah: '+chosen.name);
- $('exportBtn').click();
+ startSeparateBatch([chosen]);
 }
 function escapeHtml(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function move(i,d){if(recording){say('Hentikan ekspor dulu untuk mengurutkan tracklist.');return}let j=i+d;if(j<0||j>=tracks.length)return;[tracks[i],tracks[j]]=[tracks[j],tracks[i]];if(index===i)index=j;else if(index===j)index=i;updatePlaylist();draw()}
@@ -924,16 +929,41 @@ $('exportBtn').onclick=async()=>{
   stream.getTracks().forEach(t=>t.stop());
   $('exportBtn').disabled=!tracks.length;$('playBtn').disabled=!tracks.length;$('cancelExportBtn').disabled=true;$('stopBtn').disabled=true;
   index=-1;
-  if(window.__samoedraOriginalTracks){tracks=window.__samoedraOriginalTracks;window.__samoedraOriginalTracks=null;}
+  let continueSeparateBatch=false;
+  const separateBatch=Array.isArray(window.__samoedraSeparateQueue);
+  const completedTrack=tracks[0]||null;
+  if(separateBatch&&exportCompleted&&!cancelExport&&!exportFailed&&window.__samoedraSeparateQueue.length){
+   const nextTrack=window.__samoedraSeparateQueue.shift();
+   tracks=[nextTrack];continueSeparateBatch=true;
+  }else if(window.__samoedraOriginalTracks){
+   tracks=window.__samoedraOriginalTracks;
+   window.__samoedraOriginalTracks=null;
+   window.__samoedraSeparateQueue=null;
+  }
   updatePlaylist();draw();syncNowPlaying();
   if(cancelExport){cancelExport=false;$('progressLabel').textContent='EKSPOR DIBATALKAN';$('progressTrack').textContent='Tidak ada file yang disimpan';$('exportInfo').textContent='Ekspor dibatalkan. Tidak ada video parsial yang diunduh.';say('Ekspor dibatalkan.');return}
   if(exportFailed){$('progressLabel').textContent='EKSPOR GAGAL';$('exportInfo').textContent='Ekspor gagal. Periksa pesan kesalahan di atas, lalu coba lagi.';return}
   if(!blob.size){say('File video kosong. Coba lagi dengan resolusi 720p.');$('exportInfo').textContent='Ekspor gagal — file kosong.';$('progressLabel').textContent='EKSPOR GAGAL';return}
-  const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='Samoedra-Music-Album-V23.'+ext;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),120000);
+  const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;
+  const safeTrackName=(completedTrack?.name||'Album').replace(/[^a-z0-9_-]+/gi,'-').replace(/^-+|-+$/g,'').slice(0,70)||'Lagu';
+  a.download=(separateBatch?'Samoedra-'+safeTrackName:'Samoedra-Music-Album-V23')+'.'+ext;
+  document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),120000);
   const mb=(blob.size/1048576).toFixed(1);
   if(exportCompleted){$('progressFill').style.width='100%';$('progressPercent').textContent='100%';$('progressLabel').textContent='EKSPOR BERHASIL';$('progressTrack').textContent='Selesai · '+tracks.length+' lagu';say('Ekspor selesai. File '+ext.toUpperCase()+' ('+mb+' MB) siap diunduh.'+durationFix);$('exportInfo').textContent='Selesai: '+ext.toUpperCase()+' • '+mb+' MB • '+canvas.width+'×'+canvas.height+durationFix+'. Periksa folder Download di HP.'}
   else{$('progressLabel').textContent='EKSPOR DIHENTIKAN';$('progressTrack').textContent='Ekspor dihentikan sebelum semua lagu selesai';say('Ekspor dihentikan sebelum selesai.');$('exportInfo').textContent='Ekspor dihentikan sebelum 100%.'}
   exportFailed=false;
+  if(continueSeparateBatch){
+   const doneCount=(window.__samoedraOriginalTracks?.length||0)-window.__samoedraSeparateQueue.length;
+   $('progressLabel').textContent='MENYIAPKAN VIDEO BERIKUTNYA';
+   $('progressTrack').textContent='Lagu '+doneCount+' selesai. Berikutnya: '+(tracks[0]?.name||'');
+   say('Video lagu selesai. Melanjutkan ke lagu berikutnya…');
+   setTimeout(()=>{$('exportBtn').click()},700);
+  }else if(separateBatch){
+   $('progressLabel').textContent='SEMUA VIDEO TERPISAH SELESAI';
+   $('progressTrack').textContent='Semua lagu selesai diproses';
+   say('Semua video lagu terpisah selesai dibuat.');
+   $('exportInfo').textContent='Semua video terpisah selesai. Periksa folder Download di HP.';
+  }
  };
 
  exportCompleted=false;cancelExport=false;exportFailed=false;window.exportStartedAt=0;resetExportProgress('MENYIAPKAN EKSPOR');
@@ -1002,8 +1032,10 @@ document.querySelectorAll('.model-chip').forEach(b=>b.onclick=()=>{$('visualMode
   }
   $('applyQuickTheme').click();
   if($('productionMode').value==='separate'){
-   $('quickSetupStatus').textContent='Preset '+$('quickTheme').selectedOptions[0].text+' diterapkan. Untuk mode video terpisah, tekan tombol ⇩ pada setiap lagu agar tiap lagu menjadi satu MP4.';
-   showTab('project');return;
+   $('quickSetupStatus').textContent='Preset diterapkan. Membuat video terpisah untuk setiap lagu secara berurutan. Jangan tutup halaman sampai semua unduhan selesai.';
+   showTab('export');
+   startSeparateBatch(tracks.slice());
+   return;
   }
   $('quickSetupStatus').textContent='Preset diterapkan. Sedang membuat video gabungan. Jangan tutup halaman sampai file MP4/WebM selesai diunduh.';
   showTab('export');
@@ -1012,7 +1044,7 @@ document.querySelectorAll('.model-chip').forEach(b=>b.onclick=()=>{$('visualMode
   $('exportBtn').click();
  });
  $('applyQuickTheme').addEventListener('click',()=>{const theme=$('quickTheme').value;$('effectPreset').value=theme;$('effectPreset').dispatchEvent(new Event('change'));$('photoMotion').value='gentle';$('photoReact').value='off';$('effectStrength').value=45;$('effectSpeed').value=75;$('photoStrength').value=30;['photoStrength','effectStrength','effectSpeed'].forEach(id=>$(id+'Out').textContent=$(id).value+'%');draw();$('quickSetupStatus').textContent='Tema diterapkan. Tambahkan lagu dan foto, lalu buka Preview.';});
- $('productionMode').addEventListener('change',()=>{const separate=$('productionMode').value==='separate';$('productionModeHint').textContent=separate?'Mode per lagu: tekan tombol ⇩ di samping setiap lagu untuk membuat file video terpisah.':'Mode gabungan: seluruh lagu direkam berurutan menjadi satu video.';updatePlaylist();});
+ $('productionMode').addEventListener('change',()=>{const separate=$('productionMode').value==='separate';$('productionModeHint').textContent=separate?'Mode per lagu: Bantu Buat Video akan membuat file terpisah untuk semua lagu secara berurutan.':'Mode gabungan: seluruh lagu direkam berurutan menjadi satu video.';updatePlaylist();});
  showTab('dashboard');
 })();
 
