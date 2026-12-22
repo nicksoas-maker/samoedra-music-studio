@@ -57,6 +57,14 @@ input[type=text],select,textarea,input[type=number]{background:#0a1119;border-co
 #projectInputArea .card{min-width:0}
 .tab-nav{top:0;z-index:50}
 @media(max-width:600px){.compact-group>summary{padding:11px;font-size:12px}.compact-group .setting{padding:9px}.compact-group .effect-grid{gap:6px}.compact-group .effect-grid label{padding:9px 7px;font-size:11px}.tab-nav{margin-left:-2px;margin-right:-2px}}
+
+/* V28: enforce working mobile tabs */
+.tab-hidden{display:none!important}
+.tab-nav{position:sticky;top:0;z-index:100;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;padding:8px 0;margin:0 0 10px;background:rgba(7,11,17,.98);backdrop-filter:blur(12px)}
+.tab-nav button{min-width:0;padding:9px 4px;font-size:11px;white-space:nowrap}
+.tab-nav button.tab-active{background:linear-gradient(120deg,#dcecf5,#459cc5);color:#07111a;border-color:#83d5f5}
+.card[hidden],section[hidden],div[hidden]{display:none!important}
+@media(max-width:420px){.tab-nav{grid-template-columns:repeat(6,minmax(58px,1fr));overflow-x:auto}.tab-nav button{font-size:10px}}
 </style></head>
 <body><div class="wrap">
 <header class="brand"><div class="logo">♫</div><div><h1>SAMOEDRA MUSIC STUDIO</h1><p>MUSIC VIDEO STUDIO • Compact controls</p></div></header>
