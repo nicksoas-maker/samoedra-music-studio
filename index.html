@@ -307,13 +307,13 @@ function btn(txt,fn){let b=document.createElement('button');b.className='seconda
 function exportSingleTrack(i){
  if(recording){say('Tunggu ekspor selesai sebelum memilih lagu lain.');return;}
  const chosen=tracks[i];if(!chosen)return;
+ if(window.__samoedraOriginalTracks){say('Ekspor video sebelumnya belum selesai.');return;}
+ // Simpan playlist asli. Pemulihan dilakukan oleh recorder.onstop setelah
+ // ekspor benar-benar selesai, bukan memakai timer yang bisa memotong lagu.
  window.__samoedraOriginalTracks=tracks;
  tracks=[chosen];index=-1;updatePlaylist();
  say('Menyiapkan video terpisah: '+chosen.name);
  $('exportBtn').click();
- setTimeout(()=>{
-  if(window.__samoedraOriginalTracks&&!recording){tracks=window.__samoedraOriginalTracks;window.__samoedraOriginalTracks=null;index=-1;updatePlaylist();draw();}
- },12000);
 }
 function escapeHtml(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function move(i,d){if(recording){say('Hentikan ekspor dulu untuk mengurutkan tracklist.');return}let j=i+d;if(j<0||j>=tracks.length)return;[tracks[i],tracks[j]]=[tracks[j],tracks[i]];if(index===i)index=j;else if(index===j)index=i;updatePlaylist();draw()}
