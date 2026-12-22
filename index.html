@@ -929,9 +929,9 @@ $('exportBtn').onclick=async()=>{
   stream.getTracks().forEach(t=>t.stop());
   $('exportBtn').disabled=!tracks.length;$('playBtn').disabled=!tracks.length;$('cancelExportBtn').disabled=true;$('stopBtn').disabled=true;
   index=-1;
+  const completedTrack=tracks[0]||null;
   let continueSeparateBatch=false;
   const separateBatch=Array.isArray(window.__samoedraSeparateQueue);
-  const completedTrack=tracks[0]||null;
   if(separateBatch&&exportCompleted&&!cancelExport&&!exportFailed&&window.__samoedraSeparateQueue.length){
    const nextTrack=window.__samoedraSeparateQueue.shift();
    tracks=[nextTrack];continueSeparateBatch=true;
@@ -953,7 +953,7 @@ $('exportBtn').onclick=async()=>{
   else{$('progressLabel').textContent='EKSPOR DIHENTIKAN';$('progressTrack').textContent='Ekspor dihentikan sebelum semua lagu selesai';say('Ekspor dihentikan sebelum selesai.');$('exportInfo').textContent='Ekspor dihentikan sebelum 100%.'}
   exportFailed=false;
   if(continueSeparateBatch){
-   const doneCount=(window.__samoedraOriginalTracks?.length||0)-window.__samoedraSeparateQueue.length;
+   const doneCount=(window.__samoedraOriginalTracks?.length||0)-window.__samoedraSeparateQueue.length-1;
    $('progressLabel').textContent='MENYIAPKAN VIDEO BERIKUTNYA';
    $('progressTrack').textContent='Lagu '+doneCount+' selesai. Berikutnya: '+(tracks[0]?.name||'');
    say('Video lagu selesai. Melanjutkan ke lagu berikutnya…');
