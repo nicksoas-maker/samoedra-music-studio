@@ -994,7 +994,23 @@ document.querySelectorAll('.model-chip').forEach(b=>b.onclick=()=>{$('visualMode
  }
  document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>{showTab(b.dataset.tab);$('moreMenu')?.setAttribute('hidden','');$('moreNavBtn')?.setAttribute('aria-expanded','false')}));
  $('moreNavBtn').addEventListener('click',()=>{const m=$('moreMenu'),open=m.hasAttribute('hidden');if(open)m.removeAttribute('hidden');else m.setAttribute('hidden','');$('moreNavBtn').setAttribute('aria-expanded',String(open))});
- $('smartCreateVideo').addEventListener('click',()=>{const hasAudio=tracks.length>0;const hasPhotos=photos.length>0||!!cover;const theme=$('quickTheme').value;if(!hasAudio||!hasPhotos){$('quickSetupStatus').textContent=!hasAudio&&!hasPhotos?'Masukkan lagu dan beberapa foto dahulu di Proyek.':!hasAudio?'Masukkan lagu dahulu di Proyek.':'Masukkan foto dahulu di Proyek.';showTab('project');return;} $('applyQuickTheme').click();$('quickSetupStatus').textContent='Pengaturan awal diterapkan untuk '+$('quickTheme').selectedOptions[0].text+'. Buka Preview untuk memeriksa hasil. Pengaturan preset diterapkan secara lokal; belum terhubung ke model AI online.';showTab('preview');});
+ $('smartCreateVideo').addEventListener('click',()=>{
+  const hasAudio=tracks.length>0,hasPhotos=photos.length>0||!!cover,theme=$('quickTheme').value;
+  if(!hasAudio||!hasPhotos){
+   $('quickSetupStatus').textContent=!hasAudio&&!hasPhotos?'Masukkan lagu dan beberapa foto dahulu di Proyek.':!hasAudio?'Masukkan lagu dahulu di Proyek.':'Masukkan foto dahulu di Proyek.';
+   showTab('project');return;
+  }
+  $('applyQuickTheme').click();
+  if($('productionMode').value==='separate'){
+   $('quickSetupStatus').textContent='Preset '+$('quickTheme').selectedOptions[0].text+' diterapkan. Untuk mode video terpisah, tekan tombol ⇩ pada setiap lagu agar tiap lagu menjadi satu MP4.';
+   showTab('project');return;
+  }
+  $('quickSetupStatus').textContent='Preset diterapkan. Sedang membuat video gabungan. Jangan tutup halaman sampai file MP4/WebM selesai diunduh.';
+  showTab('export');
+  // Jalankan proses ekspor langsung dari tindakan pengguna; tombol ekspor
+  // tetap menjadi satu-satunya jalur renderer agar preview dan output konsisten.
+  $('exportBtn').click();
+ });
  $('applyQuickTheme').addEventListener('click',()=>{const theme=$('quickTheme').value;$('effectPreset').value=theme;$('effectPreset').dispatchEvent(new Event('change'));$('photoMotion').value='gentle';$('photoReact').value='off';$('effectStrength').value=45;$('effectSpeed').value=75;$('photoStrength').value=30;['photoStrength','effectStrength','effectSpeed'].forEach(id=>$(id+'Out').textContent=$(id).value+'%');draw();$('quickSetupStatus').textContent='Tema diterapkan. Tambahkan lagu dan foto, lalu buka Preview.';});
  $('productionMode').addEventListener('change',()=>{const separate=$('productionMode').value==='separate';$('productionModeHint').textContent=separate?'Mode per lagu: tekan tombol ⇩ di samping setiap lagu untuk membuat file video terpisah.':'Mode gabungan: seluruh lagu direkam berurutan menjadi satu video.';updatePlaylist();});
  showTab('dashboard');
