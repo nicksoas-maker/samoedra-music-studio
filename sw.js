@@ -1,10 +1,11 @@
-const CACHE_NAME = 'samoedra-music-studio-v34-pwa-1';
+const CACHE_NAME = 'samoedra-music-studio-v35-pwa-1';
+const BASE_URL = self.registration.scope;
 const APP_SHELL = [
-  '/',
-  '/index.html',
-  '/manifest.webmanifest',
-  '/icon-192.png',
-  '/icon-512.png'
+  BASE_URL,
+  new URL('index.html', BASE_URL).href,
+  new URL('manifest.webmanifest', BASE_URL).href,
+  new URL('icon-192.png', BASE_URL).href,
+  new URL('icon-512.png', BASE_URL).href
 ];
 
 self.addEventListener('install', event => {
@@ -31,15 +32,18 @@ self.addEventListener('fetch', event => {
   const url = new URL(request.url);
   if (request.method !== 'GET' || url.origin !== self.location.origin) return;
 
+  const appIndex = new URL('index.html', BASE_URL).href;
   if (request.mode === 'navigate') {
     event.respondWith(
       fetch(request)
         .then(response => {
-          const copy = response.clone();
-          caches.open(CACHE_NAME).then(cache => cache.put('/index.html', copy));
+          if (response && response.ok) {
+            const copy = response.clone();
+            caches.open(CACHE_NAME).then(cache => cache.put(appIndex, copy));
+          }
           return response;
         })
-        .catch(() => caches.match('/index.html'))
+        .catch(() => caches.match(appIndex))
     );
     return;
   }
