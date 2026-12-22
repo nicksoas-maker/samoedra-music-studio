@@ -941,7 +941,7 @@ document.querySelectorAll('.model-chip').forEach(b=>b.onclick=()=>{$('visualMode
   document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('tab-active',b.dataset.tab===name));
   window.scrollTo({top:0,behavior:'smooth'});
  }
- document.querySelectorAll('.tab-nav [data-tab]').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));
+ document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));
  showTab('dashboard');
 })();
 
