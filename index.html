@@ -634,8 +634,8 @@ function draw(){
    ctx.restore();
  }
 
- // Now Playing overlay
- if($('npShow')?.value!=='off'){
+ // Now Playing overlay: jangan gambar judul umum di atas Spotify Player
+ if($('npShow')?.value!=='off' && $('npStyle')?.value!=='spotify'){
   let title=index>=0?tracks[index].name:'TAMBAHKAN LAGU',num=index>=0?String(index+1).padStart(2,'0'):'';
   let style=$('npStyle')?.value||'cinema',pos=$('npPosition')?.value||'bottom',scale=(+$('npSize')?.value||100)/100,color=$('npColor')?.value||'#ffffff',bg=$('npBackground')?.value||'glass';
   ctx.save();ctx.textAlign='center';
