@@ -734,9 +734,26 @@ document.querySelectorAll('.fx-toggle').forEach(c=>c.onchange=()=>{$('effectPres
 
 $('previewBtn').onclick=()=>{
  if(recording){say('Preview dikunci selama proses ekspor berjalan.');return}
- previewing=!previewing;
- if(previewing){animate();$('previewBtn').textContent='■ Hentikan Preview';$('quickPreviewBtn').textContent='■ Stop Preview';say('Preview video berjalan. Putar lagu untuk melihat visualizer bereaksi terhadap audio.')}
- else{cancelAnimationFrame(raf);draw();$('previewBtn').textContent='▶ Mulai Preview';$('quickPreviewBtn').textContent='▶ Preview';say('Preview dihentikan.')}
+ if(!previewing){
+  if(!tracks.length){say('Masukkan lagu terlebih dahulu untuk menjalankan Preview Album.');return}
+  previewing=true;
+  setupAudio();
+  if(index<0||index>=tracks.length)loadTrack(0);
+  else if(audio.paused)audio.play().catch(()=>say('Browser belum mengizinkan audio. Tekan Preview Album sekali lagi.'));
+  $('stopBtn').disabled=false;
+  animate();
+  $('previewBtn').textContent='■ Hentikan Preview Album';
+  $('quickPreviewBtn').textContent='■ Stop Preview';
+  say('Preview Album berjalan: musik diputar berurutan dan visual bergerak bersama musik.');
+ }else{
+  previewing=false;
+  audio.pause();
+  cancelAnimationFrame(raf);
+  draw();
+  $('previewBtn').textContent='▶ Preview Album';
+  $('quickPreviewBtn').textContent='▶ Preview';
+  say('Preview Album dihentikan. Posisi lagu tetap tersimpan.');
+ }
 };
 $('quickPreviewBtn').onclick=()=>{$('previewArea').scrollIntoView({behavior:'smooth',block:'start'});if(!previewing)setTimeout(()=>$('previewBtn').click(),250);else $('previewBtn').click()};
 $('visualMode').onchange=()=>{document.querySelectorAll('.model-chip').forEach(b=>b.classList.toggle('selected',b.dataset.model===$('visualMode').value));draw()};
